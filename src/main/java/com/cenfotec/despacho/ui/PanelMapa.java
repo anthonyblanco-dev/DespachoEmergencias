@@ -19,7 +19,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +39,7 @@ public class PanelMapa extends JPanel implements Refrescable {
     public PanelMapa(ServicioDespacho servicio) {
         this.servicio = servicio;
         setLayout(new BorderLayout());
+        setBorder(Tema.margen());
 
         for (Interseccion i : servicio.getIntersecciones().values()) {
             comboOrigen.addItem(i);
@@ -47,20 +47,17 @@ public class PanelMapa extends JPanel implements Refrescable {
         }
         if (comboDestino.getItemCount() > 1) comboDestino.setSelectedIndex(comboDestino.getItemCount() - 1);
 
-        JButton ruta = new JButton("Ruta más corta");
-        ruta.addActionListener(e -> calcularRuta());
-        JButton bfs = new JButton("Recorrido BFS");
-        bfs.addActionListener(e -> mostrarRecorrido(true));
-        JButton dfs = new JButton("Recorrido DFS");
-        dfs.addActionListener(e -> mostrarRecorrido(false));
-        JButton limpiar = new JButton("Limpiar");
-        limpiar.addActionListener(e -> {
+        JButton ruta = Tema.boton("Ruta más corta", Tema.Tipo.PRIMARIO, this::calcularRuta);
+        JButton bfs = Tema.boton("Recorrido BFS", Tema.Tipo.SECUNDARIO, () -> mostrarRecorrido(true));
+        JButton dfs = Tema.boton("Recorrido DFS", Tema.Tipo.SECUNDARIO, () -> mostrarRecorrido(false));
+        JButton limpiar = Tema.boton("Limpiar", Tema.Tipo.SECUNDARIO, () -> {
             lienzo.ruta = List.of();
             lienzo.repaint();
             resultado.setText(" ");
         });
 
-        JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        controles.setOpaque(false);
         controles.add(new JLabel("Origen:"));
         controles.add(comboOrigen);
         controles.add(new JLabel("Destino:"));
@@ -72,18 +69,17 @@ public class PanelMapa extends JPanel implements Refrescable {
 
         JPanel norte = new JPanel(new BorderLayout());
         norte.add(controles, BorderLayout.NORTH);
-        resultado.setBorder(BorderFactory.createEmptyBorder(0, 12, 6, 12));
+        norte.setOpaque(false);
+        resultado.setBorder(BorderFactory.createEmptyBorder(10, 2, 10, 2));
+        resultado.setFont(Tema.fuente(Font.BOLD, 13));
         norte.add(resultado, BorderLayout.SOUTH);
 
-        JPanel leyenda = new JPanel(new GridLayout(2, 1));
-        leyenda.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        leyenda.add(new JLabel("Círculo = intersección  |  número en la calle = minutos de recorrido  |  naranja = ruta resaltada"));
-        leyenda.add(new JLabel("Cuadro sobre la intersección = incidente (color por prioridad, verde = ya tiene unidad)  |  "
-                + "cuadro debajo = unidad (azul disponible, gris ocupada)"));
-
+        lienzo.setBorder(BorderFactory.createLineBorder(Tema.BORDE));
         add(norte, BorderLayout.NORTH);
         add(lienzo, BorderLayout.CENTER);
-        add(leyenda, BorderLayout.SOUTH);
+        add(Tema.nota("<html>Círculo = intersección  ·  número en la calle = minutos de recorrido  ·  naranja = ruta resaltada<br>"
+                + "Cuadro sobre la intersección = incidente (color por prioridad, verde = ya tiene unidad)  ·  "
+                + "cuadro debajo = unidad (azul disponible, gris ocupada)</html>"), BorderLayout.SOUTH);
     }
 
     /** Resalta una ruta (por ejemplo, la de una unidad recién despachada). */

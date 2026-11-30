@@ -20,7 +20,7 @@ sequenceDiagram
     P->>N: actualizar llamada, insertar incidente
   and
     B->>A: IncidenteCreado
-    A->>S: despachar(id)
+    A->>S: despachar(id) a cada incidente en espera, del más urgente al menos urgente
     S->>S: Dijkstra: unidad libre más cercana
     S->>B: publicar(UnidadActualizada, IncidenteActualizado)
     B->>P: UnidadActualizada, IncidenteActualizado

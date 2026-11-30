@@ -2,13 +2,10 @@ package com.cenfotec.despacho.ui;
 
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 
-import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -31,21 +28,20 @@ public class PanelHash extends JPanel implements Refrescable {
     public PanelHash(ServicioDespacho servicio) {
         this.servicio = servicio;
         setLayout(new BorderLayout());
-        info.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        setBorder(Tema.margen());
 
         JTable tabla = new JTable(modelo);
-        tabla.setRowHeight(24);
-        tabla.getColumnModel().getColumn(0).setMaxWidth(90);
-        tabla.getColumnModel().getColumn(1).setMaxWidth(100);
+        Tema.tabla(tabla);
+        tabla.setRowHeight(26);
+        tabla.getColumnModel().getColumn(0).setMaxWidth(100);
+        tabla.getColumnModel().getColumn(1).setMinWidth(110);
+        tabla.getColumnModel().getColumn(1).setMaxWidth(130);
         tabla.getColumnModel().getColumn(1).setCellRenderer(new RenderizadorCarga());
 
-        JLabel nota = new JLabel("Encadenamiento separado. Cuando el factor de carga supera 0.75 la tabla duplica su capacidad "
-                + "y reubica todas las claves (rehash).");
-        nota.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-
-        add(info, BorderLayout.NORTH);
-        add(new JScrollPane(tabla), BorderLayout.CENTER);
-        add(nota, BorderLayout.SOUTH);
+        add(Tema.cabecera("Tabla hash dinámica (índice de incidentes por id)", info), BorderLayout.NORTH);
+        add(Tema.scroll(tabla), BorderLayout.CENTER);
+        add(Tema.nota("Encadenamiento separado. Cuando el factor de carga supera 0.75 la tabla duplica su capacidad "
+                + "y reubica todas las claves (rehash). Verde = una clave en la cubeta; naranja = colisión."), BorderLayout.SOUTH);
     }
 
     @Override
@@ -61,24 +57,23 @@ public class PanelHash extends JPanel implements Refrescable {
             }
             modelo.addRow(new Object[]{i, cadena.size(), sb.toString()});
         }
-        info.setText(String.format("Tabla hash dinámica  |  Capacidad: %d  |  Elementos: %d  |  Factor de carga: %.2f"
-                        + "  |  Redimensionamientos: %d",
+        info.setText(String.format("Capacidad: %d  ·  Elementos: %d  ·  Factor de carga: %.2f  ·  Redimensionamientos: %d",
                 servicio.capacidadIndice(), servicio.elementosIndice(),
                 servicio.factorCargaIndice(), servicio.redimensionamientosIndice()));
     }
 
     /** Pinta de más intenso las cubetas con colisiones. */
-    private static class RenderizadorCarga extends DefaultTableCellRenderer {
+    private static class RenderizadorCarga extends Tema.RenderizadorCelda {
         @Override
         public Component getTableCellRendererComponent(JTable tabla, Object valor, boolean seleccionada,
                                                        boolean foco, int fila, int columna) {
-            Component c = super.getTableCellRendererComponent(tabla, valor, seleccionada, foco, fila, columna);
-            setHorizontalAlignment(CENTER);
+            super.getTableCellRendererComponent(tabla, valor, seleccionada, foco, fila, columna);
             if (!seleccionada) {
                 int n = valor instanceof Integer ? (Integer) valor : 0;
-                c.setBackground(n == 0 ? Color.WHITE : n == 1 ? new Color(220, 240, 220) : new Color(250, 215, 170));
+                if (n == 1) setBackground(new Color(0xDCFCE7));
+                if (n > 1) setBackground(new Color(0xFFE2BD));
             }
-            return c;
+            return this;
         }
     }
 }

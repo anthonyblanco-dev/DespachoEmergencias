@@ -8,7 +8,7 @@ import com.cenfotec.despacho.servicio.ServicioDespacho;
 import com.cenfotec.despacho.servicio.ServicioDespacho.ResultadoDespacho;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
+import javax.swing.Box;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -48,49 +48,51 @@ public class PanelIncidentes extends JPanel implements Refrescable {
         public boolean isCellEditable(int fila, int columna) { return false; }
     };
     private final JTable tablaIncidentes = new JTable(modeloIncidentes);
-    private final JLabel llamadas = new JLabel(" ");
+    private final JLabel llamadas = Tema.chip(" ");
 
     public PanelIncidentes(ServicioDespacho servicio, Runnable alCambiar, Consumer<ResultadoDespacho> alDespachar) {
         this.servicio = servicio;
         this.alCambiar = alCambiar;
         this.alDespachar = alDespachar;
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(0, 12));
+        setBorder(Tema.margen());
 
+        Tema.tabla(tablaIncidentes);
         tablaIncidentes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tablaIncidentes.setRowHeight(22);
-        tablaIncidentes.getColumnModel().getColumn(0).setMaxWidth(50);
-        tablaIncidentes.getColumnModel().getColumn(1).setMaxWidth(80);
-        tablaIncidentes.getColumnModel().getColumn(6).setMaxWidth(95);
+        tablaIncidentes.getColumnModel().getColumn(0).setMaxWidth(60);
+        tablaIncidentes.getColumnModel().getColumn(1).setMaxWidth(100);
+        tablaIncidentes.getColumnModel().getColumn(1).setCellRenderer(Tema.renderizadorPrioridad());
+        tablaIncidentes.getColumnModel().getColumn(2).setPreferredWidth(110);
+        tablaIncidentes.getColumnModel().getColumn(3).setPreferredWidth(220);
+        tablaIncidentes.getColumnModel().getColumn(4).setPreferredWidth(160);
+        tablaIncidentes.getColumnModel().getColumn(5).setCellRenderer(Tema.renderizadorEstado());
+        tablaIncidentes.getColumnModel().getColumn(6).setMinWidth(110);
+        tablaIncidentes.getColumnModel().getColumn(6).setMaxWidth(130);
 
         add(crearBarra(), BorderLayout.NORTH);
-        add(new JScrollPane(tablaIncidentes), BorderLayout.CENTER);
+        add(Tema.seccion("Incidentes activos (el más urgente primero)", Tema.scroll(tablaIncidentes)), BorderLayout.CENTER);
 
         JTable tablaUnidades = new JTable(modeloUnidades);
-        tablaUnidades.setRowHeight(22);
-        JScrollPane scrollUnidades = new JScrollPane(tablaUnidades);
-        scrollUnidades.setBorder(BorderFactory.createTitledBorder("Unidades"));
-        scrollUnidades.setPreferredSize(new Dimension(100, 150));
-        add(scrollUnidades, BorderLayout.SOUTH);
+        Tema.tabla(tablaUnidades);
+        tablaUnidades.getColumnModel().getColumn(2).setCellRenderer(Tema.renderizadorEstado());
+        JScrollPane scrollUnidades = Tema.scroll(tablaUnidades);
+        scrollUnidades.setPreferredSize(new Dimension(100, 34 + 30 * 4 + 4));
+        add(Tema.seccion("Unidades", scrollUnidades), BorderLayout.SOUTH);
     }
 
     private JPanel crearBarra() {
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
-        barra.add(boton("Nuevo incidente", this::nuevoIncidente));
-        barra.add(boton("Reclasificar", this::reclasificar));
-        barra.add(boton("Despachar unidad", this::despachar));
-        barra.add(boton("Cerrar", this::cerrar));
-        barra.add(boton("Buscar por ID", this::buscar));
-        barra.add(new JLabel("   |   "));
-        barra.add(boton("Recibir llamada", this::recibirLlamada));
-        barra.add(boton("Atender siguiente", this::atenderLlamada));
+        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        barra.setOpaque(false);
+        barra.add(Tema.boton("Nuevo incidente", Tema.Tipo.PRIMARIO, this::nuevoIncidente));
+        barra.add(Tema.boton("Despachar unidad", Tema.Tipo.PRIMARIO, this::despachar));
+        barra.add(Tema.boton("Reclasificar", Tema.Tipo.SECUNDARIO, this::reclasificar));
+        barra.add(Tema.boton("Buscar por ID", Tema.Tipo.SECUNDARIO, this::buscar));
+        barra.add(Tema.boton("Cerrar incidente", Tema.Tipo.PELIGRO, this::cerrar));
+        barra.add(Box.createHorizontalStrut(14));
+        barra.add(Tema.boton("Recibir llamada", Tema.Tipo.SECUNDARIO, this::recibirLlamada));
+        barra.add(Tema.boton("Atender siguiente", Tema.Tipo.SECUNDARIO, this::atenderLlamada));
         barra.add(llamadas);
         return barra;
-    }
-
-    private JButton boton(String texto, Runnable accion) {
-        JButton b = new JButton(texto);
-        b.addActionListener(e -> accion.run());
-        return b;
     }
 
     @Override
@@ -104,7 +106,7 @@ public class PanelIncidentes extends JPanel implements Refrescable {
             String placa = servicio.unidadAsignada(i.getId());
             if (placa != null) incidentePorPlaca.put(placa, i.getId());
             modeloIncidentes.addRow(new Object[]{i.getId(), "P" + i.getPrioridad(), i.getTipo(), i.getDescripcion(),
-                    i.getFechaHora(), i.getEstado(), i.getIdInterseccion(), placa == null ? "-" : placa});
+                    Tema.fecha(i.getFechaHora()), i.getEstado(), i.getIdInterseccion(), placa == null ? "-" : placa});
         }
         modeloUnidades.setRowCount(0);
         for (Unidad u : servicio.getUnidades()) {
@@ -113,6 +115,7 @@ public class PanelIncidentes extends JPanel implements Refrescable {
                     id == null ? "-" : "#" + id});
         }
         llamadas.setText("Llamadas en cola: " + servicio.llamadasPendientes());
+        llamadas.revalidate();
         if (idSeleccionado != null) seleccionar(idSeleccionado);     // mantiene la selección al redibujar
     }
 
@@ -227,7 +230,8 @@ public class PanelIncidentes extends JPanel implements Refrescable {
     }
 
     private JPanel formulario(Object... filas) {
-        JPanel p = new JPanel(new GridLayout(0, 2, 8, 8));      // pares etiqueta, componente
+        JPanel p = new JPanel(new GridLayout(0, 2, 10, 10));      // pares etiqueta, componente
+        p.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         for (int i = 0; i < filas.length; i += 2) {
             p.add(new JLabel((String) filas[i]));
             p.add((java.awt.Component) filas[i + 1]);

@@ -22,7 +22,7 @@ flowchart LR
 
   subgraph Componentes["Componentes (solo conocen el bus)"]
     PER["Persistencia"]
-    AUTO["Despacho automático"]
+    AUTO["Despacho automático<br/>reparte por urgencia"]
     REG["Registro de eventos"]
   end
 
@@ -32,7 +32,7 @@ flowchart LR
   CON --> SRV
   SRV -- "publica eventos" --> BUS
   BUS --> PER
-  BUS --> AUTO
+  BUS -- "incidente nuevo / unidad libre" --> AUTO
   BUS --> REG
   PER --> NUBE
   AUTO -- "despachar()" --> SRV

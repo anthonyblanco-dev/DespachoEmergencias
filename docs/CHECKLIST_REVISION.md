@@ -10,7 +10,7 @@ Ruta base del código: `src/main/java/com/cenfotec/despacho/`
 - [ ] `git pull` en tu copia local (si no tienes cambios propios, no habrá conflictos).
 - [ ] Abre el proyecto en IntelliJ y recarga Maven. El `pom.xml` apunta a Java 25.
 - [ ] `mvn package` termina en `BUILD SUCCESS` y crea `target/DespachoEmergencias-1.0-SNAPSHOT-jar-with-dependencies.jar`.
-      (Se probó el código compilando con Java 21; Maven y Java 25 no se pudieron ejecutar en mi entorno.)
+      (GitHub Actions ya compila con Java 25 y corre las pruebas: revisa que siga en verde.)
 
 ## 1. Estructuras de datos avanzadas (30 %)
 
@@ -22,7 +22,7 @@ Ruta base del código: `src/main/java/com/cenfotec/despacho/`
 | Grafos (recorridos y camino mínimo) | `estructuras/Grafo.java` | Ejecutar `PruebaGrafo`; pestaña "Mapa": ruta más corta, BFS, DFS | ☐ |
 | Estructura extra: cola circular | `estructuras/ColaLlamadas.java` | Consola, opciones de llamadas; panel de incidentes | ☐ |
 | Las estructuras resuelven una necesidad real, no están de adorno | Informe, sección 3 | Leer la tabla de justificación | ☐ |
-| Implementación propia de las estructuras | Árboles, tabla hash y cola: sin colecciones de Java (solo `ArrayList` como contenedor interno). `Grafo`: lista de adyacencia propia, pero usa `TreeMap`/`HashMap`/`HashSet` para guardar vértices y `PriorityQueue` en Dijkstra | Revisar los imports de `estructuras/`. Si el docente exige Dijkstra con montículo propio, avísame y lo cambio. `TreeMap`/`HashMap` en las pruebas son solo la referencia | ☐ |
+| Implementación propia de las estructuras | Árboles, tabla hash, grafo y cola: código propio. Se usan colecciones de Java (`ArrayList`, `HashMap`, `PriorityQueue`) solo como piezas auxiliares dentro de algunas; está permitido | Revisar los archivos de `estructuras/`. `TreeMap`/`HashMap` en las pruebas son solo la referencia | ☐ |
 
 ## 2. Paradigma de componentes e integración (20 %)
 
@@ -31,11 +31,10 @@ Ruta base del código: `src/main/java/com/cenfotec/despacho/`
 | Módulos independientes | `componentes/`, `servicio/`, `datos/`, `ui/` | Informe, 2.1 y 2.2 | ☐ |
 | Comunicación asincrónica por colas | `mensajeria/BusMensajes.java`, `mensajeria/Mensaje.java` | Ejecutar `PruebaBus`; pestaña "Mensajería": ver las colas moverse al simular llamadas | ☐ |
 | Componentes que solo conocen el bus | `componentes/Componente*.java` | Revisar que ninguno importa a otro componente | ☐ |
-| Integración real (no solo pruebas sueltas) | `Arranque.java` conecta servicio, bus y componentes | Ejecutar `MainGrafico`, activar "Despacho automático" y crear un incidente: se asigna sin pulsar nada | ☐ |
+| Integración real (no solo pruebas sueltas) | `Arranque.java` conecta servicio, bus y componentes | Ejecutar `MainGrafico`, activar "Despacho automático" y crear incidentes: se asignan solos, primero los más urgentes; al cerrar uno con unidad, la unidad liberada pasa sola al más urgente que esperaba | ☐ |
 | Seguridad entre hilos | `ServicioDespacho` (`synchronized`), mensajes con `copia()` | Informe 2.5; `PruebaBus` con cuatro publicadores | ☐ |
 
-**A confirmar con el docente:** si el bus propio cuenta como "servicio de colas" o se espera un broker externo
-(RabbitMQ, etc.). Si exigen broker, hay que cambiar solo la implementación del bus.
+Las decisiones de implementación son libres, así que el bus de mensajes propio (en el mismo programa) cumple el requisito de colas asincrónicas.
 
 ## 3. Base de datos en la nube e integración continua (15 %)
 
@@ -69,9 +68,9 @@ funcionen igual que con el almacén de prueba (por eso se envían documentos com
 | Justificación de las estructuras | Sección 3 | ☐ |
 | Pruebas y análisis de resultados | Sección 8 | ☐ |
 | Portada con tus datos | Líneas de nombre, carné, docente y fecha (**completar**) | ☐ |
-| Capturas reales | `docs/capturas/` son renders con datos de ejemplo; **reemplázalas por capturas de tu ventana** | ☐ |
+| Capturas | `docs/capturas/` son de la ventana real (en un display virtual) con datos de ejemplo; opcional: reemplázalas por capturas tuyas con la nube conectada | ☐ |
 
-Si el docente pide Word o PDF, el `.md` se convierte fácilmente (puedo hacerlo).
+El informe también está como PDF (`docs/Informe_Tecnico_Despacho_Emergencias.pdf`) con portada, índice y anexos. En la portada faltan nombre, carné y docente: pídemelos o rellénalos a mano. Si piden Word, se convierte desde el `.md`.
 
 ## 6. Presentación y demostración (15 %)
 

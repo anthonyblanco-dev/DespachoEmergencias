@@ -4,10 +4,8 @@ import com.cenfotec.despacho.estructuras.ArbolRojoNegro.NodoVista;
 import com.cenfotec.despacho.modelo.Incidente;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 
-import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -31,23 +29,17 @@ public class PanelArbolRN extends JPanel implements Refrescable {
     public PanelArbolRN(ServicioDespacho servicio) {
         this.servicio = servicio;
         setLayout(new BorderLayout());
-        info.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        add(info, BorderLayout.NORTH);
-        add(new JScrollPane(lienzo), BorderLayout.CENTER);
-        add(leyenda(), BorderLayout.SOUTH);
-    }
-
-    private JLabel leyenda() {
-        JLabel l = new JLabel("Rojo / negro = color del nodo. Menor prioridad (P1) y más antiguo = más a la izquierda. "
-                + "El más urgente es el nodo del extremo izquierdo.");
-        l.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-        return l;
+        setBorder(Tema.margen());
+        add(Tema.cabecera("Árbol Rojo-Negro de incidentes activos", info), BorderLayout.NORTH);
+        add(Tema.scroll(lienzo), BorderLayout.CENTER);
+        add(Tema.nota("Rojo / negro = color del nodo. Menor prioridad (P1) y más antiguo = más a la izquierda; "
+                + "el más urgente es el nodo del extremo izquierdo. Borde verde = el incidente ya tiene unidad."), BorderLayout.SOUTH);
     }
 
     @Override
     public void refrescar() {
         lienzo.establecer(servicio.vistaArbol());
-        info.setText("Árbol Rojo-Negro de incidentes activos  |  Nodos: " + servicio.cantidadActivos()
+        info.setText("Nodos: " + servicio.cantidadActivos()
                 + "  |  Altura: " + servicio.alturaArbol()
                 + "  |  Propiedades válidas: " + (servicio.arbolValido() ? "sí" : "NO"));
     }

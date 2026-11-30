@@ -5,12 +5,9 @@ import com.cenfotec.despacho.modelo.ClaveHistorial;
 import com.cenfotec.despacho.modelo.Incidente;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -50,38 +47,42 @@ public class PanelHistorial extends JPanel implements Refrescable {
     public PanelHistorial(ServicioDespacho servicio) {
         this.servicio = servicio;
         setLayout(new BorderLayout());
-        info.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        add(info, BorderLayout.NORTH);
+        setBorder(Tema.margen());
+        add(Tema.cabecera("Árbol B+ del historial (incidentes cerrados, indexados por fecha y hora)", info), BorderLayout.NORTH);
 
         JPanel arbol = new JPanel(new BorderLayout());
-        arbol.add(new JScrollPane(lienzo), BorderLayout.CENTER);
+        arbol.setOpaque(false);
+        arbol.add(Tema.scroll(lienzo), BorderLayout.CENTER);
 
-        JPanel consulta = new JPanel(new BorderLayout());
-        JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        JPanel consulta = new JPanel(new BorderLayout(0, 8));
+        consulta.setOpaque(false);
+        JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        formulario.setOpaque(false);
         formulario.add(new JLabel("Desde:"));
         formulario.add(campoDesde);
         formulario.add(new JLabel("Hasta:"));
         formulario.add(campoHasta);
-        JButton consultar = new JButton("Consultar rango");
-        consultar.addActionListener(e -> consultar(true));
-        formulario.add(consultar);
+        formulario.add(Tema.boton("Consultar rango", Tema.Tipo.PRIMARIO, () -> consultar(true)));
+        resumenConsulta.setForeground(Tema.TEXTO_SUAVE);
         formulario.add(resumenConsulta);
         consulta.add(formulario, BorderLayout.NORTH);
         JTable tabla = new JTable(modeloResultados);
-        tabla.setRowHeight(22);
+        Tema.tabla(tabla);
         tabla.getColumnModel().getColumn(0).setMaxWidth(60);
-        tabla.getColumnModel().getColumn(1).setMaxWidth(80);
-        consulta.add(new JScrollPane(tabla), BorderLayout.CENTER);
+        tabla.getColumnModel().getColumn(1).setMaxWidth(100);
+        tabla.getColumnModel().getColumn(1).setCellRenderer(Tema.renderizadorPrioridad());
+        consulta.add(Tema.scroll(tabla), BorderLayout.CENTER);
 
         JSplitPane division = new JSplitPane(JSplitPane.VERTICAL_SPLIT, arbol, consulta);
-        division.setResizeWeight(0.62);
+        division.setResizeWeight(0.55);
+        Tema.dividir(division);
         add(division, BorderLayout.CENTER);
     }
 
     @Override
     public void refrescar() {
         lienzo.establecer(servicio.vistaHistorial());
-        info.setText("Árbol B+ del historial (incidentes cerrados, indexados por fecha y hora)  |  Orden: "
+        info.setText("Orden: "
                 + servicio.ordenHistorial() + "  |  Cerrados: " + servicio.cantidadHistorial()
                 + "  |  Altura: " + servicio.alturaHistorial()
                 + "  |  Válido: " + (servicio.historialValido() ? "sí" : "NO"));
@@ -94,7 +95,7 @@ public class PanelHistorial extends JPanel implements Refrescable {
             modeloResultados.setRowCount(0);
             for (Incidente i : lista) {
                 modeloResultados.addRow(new Object[]{i.getId(), "P" + i.getPrioridad(), i.getTipo(),
-                        i.getDescripcion(), i.getFechaHora()});
+                        i.getDescripcion(), Tema.fecha(i.getFechaHora())});
             }
             resumenConsulta.setText(lista.size() + " incidente(s) en el rango.");
         } catch (IllegalArgumentException ex) {

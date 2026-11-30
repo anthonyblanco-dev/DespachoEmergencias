@@ -9,6 +9,9 @@ import com.cenfotec.despacho.modelo.Incidente;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 import com.google.gson.JsonObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Prueba de extremo a extremo de la persistencia, sin red: sembrar, trabajar con el sistema
  * (los cambios viajan por el bus hasta el componente de persistencia), "reiniciar" cargando todo
@@ -115,16 +118,36 @@ public class PruebaPersistencia {
         Incidente medico2 = servicio.crearIncidente("MEDICA", "auto 2", 2, 8);
         Incidente medico3 = servicio.crearIncidente("MEDICA", "auto 3", 2, 10);
         verificar(sistema.bus().esperarInactivo(5000), "esperar el despacho automático");
-        int asignados = 0;
-        for (Incidente i : new Incidente[]{medico1, medico2, medico3}) {
-            if ("ASIGNADO".equals(servicio.buscarIncidente(i.getId()).getEstado())) asignados++;
+        verificar(servicio.getUnidades().stream().noneMatch(
+                u -> u.getTipo().equals("AMBULANCIA") && u.getEstado().equals("DISPONIBLE")),
+                "las 2 ambulancias libres quedaron asignadas");
+        List<Incidente> deAmbulancia = deAmbulancia(servicio);
+        boolean viEspera = false;
+        int conUnidad = 0;
+        for (Incidente i : deAmbulancia) {
+            if (i.getEstado().equals("ACTIVO")) {
+                viEspera = true;
+            } else if (i.getEstado().equals("ASIGNADO")) {
+                conUnidad++;
+                verificar(!viEspera, "se asignó el #" + i.getId() + " habiendo otro más urgente");
+            }
         }
-        verificar(asignados == 2, "con 2 ambulancias libres se asignan 2 de los 3, se asignaron " + asignados);
+        verificar(conUnidad == 2, "con 2 ambulancias libres se asignan 2 incidentes, se asignaron " + conUnidad);
+        verificar(deAmbulancia.stream().anyMatch(i -> i.getEstado().equals("ACTIVO")),
+                "debe quedar algún incidente de ambulancia esperando unidad");
         verificar(sistema.registro().recientes().stream().anyMatch(l -> l.contains("no fue posible")),
                 "el que no tuvo unidad genera un mensaje de despacho fallido");
-        verificar(estado(nube, CargadorNube.COL_INCIDENTES, "id", medico1.getId()).equals("ASIGNADO"),
+        Incidente conAmbulancia = deAmbulancia.stream().filter(i -> i.getEstado().equals("ASIGNADO")).findFirst().orElseThrow();
+        verificar(estado(nube, CargadorNube.COL_INCIDENTES, "id", conAmbulancia.getId()).equals("ASIGNADO"),
                 "la asignación automática también se guarda en la nube");
         verificar(sistema.persistencia().fallidos() == 1, "no hubo más fallos de guardado");
+
+        // ---- 7b. Al liberarse una unidad, se asigna sola al incidente más urgente que esperaba ----
+        Incidente primeroEnEspera = deAmbulancia.stream().filter(i -> i.getEstado().equals("ACTIVO")).findFirst().orElseThrow();
+        verificar(servicio.cerrarIncidente(conAmbulancia.getId()) != null, "cerrar un incidente con ambulancia");
+        verificar(sistema.bus().esperarInactivo(5000), "esperar la reasignación automática");
+        verificar(servicio.buscarIncidente(primeroEnEspera.getId()).getEstado().equals("ASIGNADO"),
+                "la ambulancia liberada se asigna sola al más urgente en espera (#" + primeroEnEspera.getId() + ")");
 
         // ---- 8. Cierre ----
         sistema.cerrar();
@@ -132,6 +155,14 @@ public class PruebaPersistencia {
                 + " | fallidos: " + sistema.persistencia().fallidos()
                 + " | eventos registrados: " + sistema.registro().total());
         System.out.println("PRUEBA SUPERADA: los cambios se guardan, sobreviven al reinicio y los fallos no detienen el sistema.");
+    }
+
+    private static List<Incidente> deAmbulancia(ServicioDespacho servicio) {
+        List<Incidente> lista = new ArrayList<>();
+        for (Incidente i : servicio.listarActivos()) {            // del más urgente al menos urgente
+            if ("AMBULANCIA".equals(ServicioDespacho.tipoUnidadPara(i.getTipo()))) lista.add(i);
+        }
+        return lista;
     }
 
     private static JsonObject filtro(String campo, Object valor) {

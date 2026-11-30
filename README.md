@@ -3,8 +3,9 @@
 Proyecto final de **Estructuras de Datos II** (CENFOTEC). Simula un centro de despacho: recibe llamadas,
 las convierte en incidentes priorizados y envía la unidad (ambulancia, bomberos o policía) disponible más cercana.
 
-Documentación para la entrega en [`docs/`](docs/): [informe técnico](docs/INFORME_TECNICO.md),
-[guion de la presentación](docs/GUION_PRESENTACION.md) y [lista de verificación contra el enunciado](docs/CHECKLIST_REVISION.md).
+Documentación para la entrega en [`docs/`](docs/): [informe técnico](docs/INFORME_TECNICO.md) ([PDF](docs/Informe_Tecnico_Despacho_Emergencias.pdf)),
+[guion de la presentación](docs/GUION_PRESENTACION.md) y [lista de verificación contra el enunciado](docs/CHECKLIST_REVISION.md)
+(ambos juntos en [PDF](docs/Guia_Presentacion_y_Revision.pdf)).
 
 ## Estructuras de datos y para qué se usan
 
@@ -28,7 +29,8 @@ Documentación para la entrega en [`docs/`](docs/): [informe técnico](docs/INFO
 ```
 
 - `mensajeria/`: `BusMensajes` (publicación/suscripción con colas bloqueantes) y los mensajes inmutables (`Mensaje`).
-- `componentes/`: cada componente implementa `Componente` y solo conoce el bus, nunca a los demás.
+- `componentes/`: cada componente implementa `Componente` y solo conoce el bus, nunca a los demás. El despacho automático
+  reparte las unidades por urgencia ante un incidente nuevo o una unidad que queda libre.
 - `servicio/ServicioDespacho`: núcleo; anuncia cada cambio por el bus.
 - `ui/`: interfaz Swing. `Main` (consola) y `MainGrafico` (ventana) arrancan con `Arranque`.
 
