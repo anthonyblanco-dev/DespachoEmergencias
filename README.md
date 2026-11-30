@@ -4,8 +4,7 @@ Proyecto final de **Estructuras de Datos II** (CENFOTEC). Simula un centro de de
 las convierte en incidentes priorizados y envía la unidad (ambulancia, bomberos o policía) disponible más cercana.
 
 Documentación para la entrega en [`docs/`](docs/): [informe técnico](docs/INFORME_TECNICO.md) ([PDF](docs/Informe_Tecnico_Despacho_Emergencias.pdf)),
-[guion de la presentación](docs/GUION_PRESENTACION.md) y [lista de verificación contra el enunciado](docs/CHECKLIST_REVISION.md)
-(ambos juntos en [PDF](docs/Guia_Presentacion_y_Revision.pdf)).
+y [lista de verificación contra el enunciado](docs/CHECKLIST_REVISION.md) ([PDF](docs/Lista_de_Revision.pdf)).
 
 ## Estructuras de datos y para qué se usan
 

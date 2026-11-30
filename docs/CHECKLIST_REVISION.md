@@ -67,19 +67,17 @@ funcionen igual que con el almacén de prueba (por eso se envían documentos com
 | Arquitectura y diagramas UML | Sección 2 y `docs/diagramas/` (componentes, clases, secuencia) | ☐ |
 | Justificación de las estructuras | Sección 3 | ☐ |
 | Pruebas y análisis de resultados | Sección 8 | ☐ |
-| Portada con tus datos | Líneas de nombre, carné, docente y fecha (**completar**) | ☐ |
+| Portada con tus datos | Nombre, docente, curso y fecha ya están en la portada del PDF | ☐ |
 | Capturas | `docs/capturas/` son de la ventana real (en un display virtual) con datos de ejemplo; opcional: reemplázalas por capturas tuyas con la nube conectada | ☐ |
 
-El informe también está como PDF (`docs/Informe_Tecnico_Despacho_Emergencias.pdf`) con portada, índice y anexos. En la portada faltan nombre, carné y docente: pídemelos o rellénalos a mano. Si piden Word, se convierte desde el `.md`.
+El informe también está como PDF (`docs/Informe_Tecnico_Despacho_Emergencias.pdf`) con portada, índice y anexos. Si piden Word, se convierte desde el `.md`.
 
-## 6. Presentación y demostración (15 %)
+## 6. Presentación (15 %)
 
 | Requisito | Dónde | ✔ |
 |---|---|---|
-| Guion con demo | `docs/GUION_PRESENTACION.md` | ☐ |
-| Ensayo cronometrado (7-8 min) | Tú | ☐ |
-| Plan B sin internet | Misma guía | ☐ |
-| Preguntas probables ensayadas | Misma guía | ☐ |
+| Presentación y demostración del sistema | Tú: abre `MainGrafico` y recorre las seis pestañas | ☐ |
+| Preguntas sobre las estructuras | Informe, sección 3 (por qué cada estructura y su costo) | ☐ |
 
 ## 7. Repositorio
 

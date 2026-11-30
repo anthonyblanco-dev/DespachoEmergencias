@@ -1,7 +1,7 @@
 # Informe técnico: Sistema de Despacho de Emergencias
 
-**Curso:** Estructuras de Datos II  **Institución:** CENFOTEC
-**Estudiante:** _[completar nombre y carné]_  **Docente:** _[completar]_  **Fecha:** _[completar]_
+**Curso:** Estructuras de Datos II  **Institución:** CENFOTEC (Universidad Cenfotec)
+**Estudiante:** Anthony Blanco Paniagua  **Docente:** Mario Alberto Jiménez Espinoza  **Fecha:** Noviembre de 2026
 **Repositorio:** https://github.com/anthonyblanco-dev/DespachoEmergencias
 
 ---
@@ -387,7 +387,7 @@ PRUEBA SUPERADA: los cambios se guardan, sobreviven al reinicio y los fallos no 
 
 ```text
 .github/workflows/ci.yml   Integración continua (compilar, probar, publicar)
-docs/                      Informe, guion y lista de revisión (.md y .pdf)
+docs/                      Informe y lista de revisión (.md y .pdf)
   diagramas/               UML en Mermaid (.mmd) y en imagen (.png)
   capturas/                Capturas de la interfaz
 pom.xml                    Maven (Java 25, Gson, jar ejecutable)
