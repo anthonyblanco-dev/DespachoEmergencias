@@ -179,7 +179,7 @@ public class Main {
         System.out.println("3. Buscar incidente por ID");
         System.out.println("4. Registrar incidente nuevo");
         System.out.println("5. Reclasificar prioridad");
-        System.out.println("6. Cerrar incidente (pasa al historial)");
+        System.out.println("6. Finalizar incidente (pasa al historial; la unidad queda libre donde fue)");
         System.out.println("7. Recibir llamada (encolar)");
         System.out.println("8. Atender siguiente llamada");
         System.out.println("9. Mostrar árbol Rojo-Negro");

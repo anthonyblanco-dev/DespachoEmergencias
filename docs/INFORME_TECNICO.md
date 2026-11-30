@@ -34,7 +34,7 @@ Flujo normal de trabajo:
 3. El incidente entra al árbol Rojo-Negro, que lo ordena por prioridad y hora.
 4. Se **despacha** la unidad libre del tipo adecuado que esté más cerca (Dijkstra sobre el grafo de la ciudad),
    a mano o automáticamente.
-5. Al **cerrarse**, la unidad se libera y el incidente pasa al historial (árbol B+), donde se consulta por fechas.
+5. Al **finalizarse**, el incidente pasa al historial (árbol B+), donde se consulta por fechas, y la unidad queda libre **en la intersección donde ocurrió**, lista para el siguiente servicio.
 6. Cada cambio se anuncia por el bus de mensajes y el componente de persistencia lo guarda en la nube.
 
 ---
@@ -188,7 +188,7 @@ cambia algo en segundo plano. También hay una consola con las mismas operacione
 
 | Pestaña | Muestra |
 |---|---|
-| Incidentes y unidades | Tabla de incidentes por urgencia, unidades y su estado; crear, reclasificar, despachar, cerrar, llamadas |
+| Incidentes y unidades | Tabla de incidentes por urgencia, unidades y su estado; crear, reclasificar, despachar, finalizar, llamadas |
 | Árbol Rojo-Negro | Nodos rojos y negros con id y prioridad; borde verde = ya tiene unidad |
 | Mapa (grafo) | Intersecciones, calles con minutos, incidentes y unidades; ruta resaltada; BFS, DFS y ruta más corta |
 | Tabla hash | Cubetas, cadenas de colisión, factor de carga y redimensionamientos |
@@ -284,7 +284,7 @@ En IntelliJ basta abrir el proyecto, recargar Maven y ejecutar `MainGrafico` (ve
 | | Despachar unidad | Calcula con Dijkstra la unidad libre más cercana del tipo adecuado y la asigna; abre el mapa con la ruta |
 | | Reclasificar | Cambia la prioridad: el incidente sale del árbol y vuelve a entrar con su clave nueva |
 | | Buscar por ID | Busca en la tabla hash y selecciona el incidente en la tabla |
-| | Cerrar incidente | Libera la unidad y pasa el incidente al historial (árbol B+) |
+| | Finalizar incidente | Pasa el incidente al historial (árbol B+) y la unidad queda libre en la intersección donde ocurrió |
 | | Recibir llamada / Atender siguiente | Encola una llamada (cola circular) / la saca y la convierte en incidente |
 | Árbol Rojo-Negro | (solo lectura) | Dibuja el árbol con colores, altura y comprobación de propiedades |
 | Mapa (grafo) | Ruta más corta, BFS, DFS | Resalta la ruta o el orden de visita entre las intersecciones elegidas |
@@ -296,7 +296,7 @@ En IntelliJ basta abrir el proyecto, recargar Maven y ejecutar `MainGrafico` (ve
 ### A.4 Tres recorridos sugeridos
 
 1. **Atender una emergencia.** Recibir llamada, Atender siguiente (elegir tipo, prioridad e intersección), Despachar unidad
-   (se ve la ruta en el mapa) y, al terminar, Cerrar incidente. Después revisar el historial.
+   (se ve la ruta en el mapa) y, al terminar, Finalizar incidente (la unidad queda en el lugar del incidente). Después revisar el historial.
 2. **Ver la estructura cambiar.** Crear varios incidentes y mirar el árbol Rojo-Negro rebalancearse y el factor de carga de
    la tabla hash subir hasta que duplique su capacidad.
 3. **Despacho automático.** En Mensajería activar el despacho automático y crear incidentes: se asignan solos, primero los
@@ -305,7 +305,7 @@ En IntelliJ basta abrir el proyecto, recargar Maven y ejecutar `MainGrafico` (ve
 ### A.5 Consola
 
 `Main` muestra un menú numerado: 1 listar incidentes, 2 más urgente, 3 buscar por id, 4 registrar, 5 reclasificar,
-6 cerrar, 7 recibir llamada, 8 atender llamada, 9 árbol Rojo-Negro, 10 unidades, 11 mapa, 12 ruta más corta,
+6 finalizar incidente, 7 recibir llamada, 8 atender llamada, 9 árbol Rojo-Negro, 10 unidades, 11 mapa, 12 ruta más corta,
 13 despachar, 14 historial por fechas, 15 árbol B+, 16 tabla hash, 17 estado del bus, 18 despacho automático,
 19 últimos eventos y 0 salir (espera a que se guarden los cambios pendientes).
 

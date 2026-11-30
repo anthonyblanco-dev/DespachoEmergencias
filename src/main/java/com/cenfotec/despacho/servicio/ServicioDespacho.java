@@ -188,7 +188,10 @@ public class ServicioDespacho {
         return true;
     }
 
-    /** Cierra el incidente: sale del árbol activo, libera su unidad y pasa al historial (B+). */
+    /**
+     * Finaliza el incidente: sale del árbol activo, pasa al historial (B+) y su unidad queda libre
+     * en la intersección donde ocurrió, lista para el siguiente servicio.
+     */
     public synchronized Incidente cerrarIncidente(int id) {
         Incidente i = indicePorId.eliminar(id);
         if (i == null) return null;
@@ -273,6 +276,7 @@ public class ServicioDespacho {
         Unidad u = unidadesPorPlaca.buscar(placa);
         if (u == null || !"OCUPADA".equals(u.getEstado())) return null;
         u.setEstado("DISPONIBLE");
+        u.setIdInterseccion(incidente.getIdInterseccion());     // la unidad queda donde atendió el incidente
         return u;
     }
 

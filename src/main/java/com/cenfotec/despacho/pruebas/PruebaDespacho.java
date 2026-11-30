@@ -47,6 +47,7 @@ public class PruebaDespacho {
         Incidente cerrado = s.cerrarIncidente(4);
         verificar(cerrado != null && cerrado.getEstado().equals("CERRADO"), "debe cerrarse el #4");
         verificar(s.buscarUnidad("AMB-102").getEstado().equals("DISPONIBLE"), "AMB-102 vuelve a estar disponible");
+        verificar(s.buscarUnidad("AMB-102").getIdInterseccion() == 11, "AMB-102 queda en la intersección del incidente (11)");
         verificar(s.buscarIncidente(4) == null, "el #4 ya no está activo");
         verificar(s.cantidadActivos() == 9, "quedan 9 activos");
         verificar(s.cantidadHistorial() == 1 && s.historialValido(), "el historial tiene 1 incidente");

@@ -49,7 +49,7 @@ En IntelliJ basta con ejecutar `MainGrafico` (ventana) o `Main` (consola).
 
 Una pestaña por cada estructura y una para las colas:
 
-- **Incidentes y unidades**: crear, reclasificar, despachar y cerrar incidentes; recibir y atender llamadas.
+- **Incidentes y unidades**: crear, reclasificar, despachar y finalizar incidentes (la unidad queda libre donde ocurrió); recibir y atender llamadas.
 - **Árbol Rojo-Negro**: el árbol de incidentes activos con colores y prioridad.
 - **Mapa (grafo)**: intersecciones, calles, incidentes, unidades y la ruta de despacho; ruta más corta, BFS y DFS.
 - **Tabla hash**: cubetas, cadenas de colisión, factor de carga y redimensionamientos.
@@ -84,7 +84,7 @@ Programas de verificación en `src/main/java/com/cenfotec/despacho/pruebas/` (no
 | `PruebaArbolBMas` | Órdenes 3 a 8 contra un `TreeMap`: inserción, búsqueda, rango y borrado |
 | `PruebaTablaHash` | Crecimiento automático y comportamiento igual a un `HashMap` |
 | `PruebaGrafo` | Dijkstra, BFS y DFS con resultados conocidos |
-| `PruebaDespacho` | Flujo completo: despachar, liberar unidad, cerrar al historial |
+| `PruebaDespacho` | Flujo completo: despachar, finalizar (unidad libre en el lugar del incidente), pasar al historial |
 | `PruebaBus` | Orden de entrega, filtrado por tipo, errores en manejadores, asincronía, cuatro publicadores a la vez, cierre |
 | `PruebaPersistencia` | Guardar, "reiniciar" y recargar con un almacén en memoria; reintentos, fallos y despacho automático |
 

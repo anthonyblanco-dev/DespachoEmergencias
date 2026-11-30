@@ -87,7 +87,7 @@ public class PanelIncidentes extends JPanel implements Refrescable {
         barra.add(Tema.boton("Despachar unidad", Tema.Tipo.PRIMARIO, this::despachar));
         barra.add(Tema.boton("Reclasificar", Tema.Tipo.SECUNDARIO, this::reclasificar));
         barra.add(Tema.boton("Buscar por ID", Tema.Tipo.SECUNDARIO, this::buscar));
-        barra.add(Tema.boton("Cerrar incidente", Tema.Tipo.PELIGRO, this::cerrar));
+        barra.add(Tema.boton("Finalizar incidente", Tema.Tipo.PELIGRO, this::cerrar));
         barra.add(Box.createHorizontalStrut(14));
         barra.add(Tema.boton("Recibir llamada", Tema.Tipo.SECUNDARIO, this::recibirLlamada));
         barra.add(Tema.boton("Atender siguiente", Tema.Tipo.SECUNDARIO, this::atenderLlamada));
@@ -168,8 +168,12 @@ public class PanelIncidentes extends JPanel implements Refrescable {
     private void cerrar() {
         Integer id = idSeleccionado();
         if (id == null) return;
-        if (JOptionPane.showConfirmDialog(this, "¿Cerrar el incidente #" + id + "? Pasará al historial.",
-                "Cerrar incidente", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        Incidente incidente = servicio.buscarIncidente(id);
+        String destino = incidente != null && incidente.getPlacaAsignada() != null
+                ? "\nLa unidad " + incidente.getPlacaAsignada() + " quedará libre en la intersección "
+                + incidente.getIdInterseccion() + "." : "";
+        if (JOptionPane.showConfirmDialog(this, "¿Finalizar el incidente #" + id + "? Pasará al historial." + destino,
+                "Finalizar incidente", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         servicio.cerrarIncidente(id);
         alCambiar.run();
     }
