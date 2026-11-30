@@ -43,6 +43,12 @@ public sealed interface Mensaje {
         @Override public String resumen() { return "Unidad " + unidad.getPlaca() + " ahora " + unidad.getEstado(); }
     }
 
+    record UnidadCreada(Unidad unidad) implements Mensaje {
+        @Override public String resumen() {
+            return "Unidad " + unidad.getPlaca() + " agregada (" + unidad.getTipo() + ", intersección " + unidad.getIdInterseccion() + ")";
+        }
+    }
+
     record DespachoFallido(int idIncidente, String motivo) implements Mensaje {
         @Override public String resumen() { return "Despacho automático del #" + idIncidente + " no fue posible: " + motivo; }
     }

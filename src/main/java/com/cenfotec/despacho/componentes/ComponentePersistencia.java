@@ -10,6 +10,7 @@ import com.cenfotec.despacho.mensajeria.Mensaje.IncidenteCreado;
 import com.cenfotec.despacho.mensajeria.Mensaje.LlamadaAtendida;
 import com.cenfotec.despacho.mensajeria.Mensaje.LlamadaRecibida;
 import com.cenfotec.despacho.mensajeria.Mensaje.UnidadActualizada;
+import com.cenfotec.despacho.mensajeria.Mensaje.UnidadCreada;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -51,7 +52,7 @@ public class ComponentePersistencia implements Componente {
         bus.suscribir(nombre(), this::manejar,
                 LlamadaRecibida.class, LlamadaAtendida.class,
                 IncidenteCreado.class, IncidenteActualizado.class, IncidenteCerrado.class,
-                UnidadActualizada.class);
+                UnidadActualizada.class, UnidadCreada.class);
     }
 
     @Override
@@ -77,6 +78,8 @@ public class ComponentePersistencia implements Componente {
                         almacen.actualizar(CargadorNube.COL_INCIDENTES, filtro("id", m.incidente().getId()), json(m.incidente())));
                 case IncidenteCerrado m -> reintentar(() ->
                         almacen.actualizar(CargadorNube.COL_INCIDENTES, filtro("id", m.incidente().getId()), json(m.incidente())));
+                case UnidadCreada m -> reintentar(() ->
+                        almacen.insertar(CargadorNube.COL_UNIDADES, m.unidad()));
                 case UnidadActualizada m -> reintentar(() ->
                         almacen.actualizar(CargadorNube.COL_UNIDADES, filtro("placa", m.unidad().getPlaca()), json(m.unidad())));
                 default -> { }      // los demás mensajes no se guardan

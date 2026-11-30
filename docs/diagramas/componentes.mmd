@@ -32,7 +32,7 @@ flowchart LR
   CON --> SRV
   SRV -- "publica eventos" --> BUS
   BUS --> PER
-  BUS -- "incidente nuevo / unidad libre" --> AUTO
+  BUS -- "incidente nuevo / unidad libre o nueva" --> AUTO
   BUS --> REG
   PER --> NUBE
   AUTO -- "despachar()" --> SRV

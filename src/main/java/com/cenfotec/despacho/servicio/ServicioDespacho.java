@@ -13,6 +13,7 @@ import com.cenfotec.despacho.mensajeria.Mensaje.IncidenteCreado;
 import com.cenfotec.despacho.mensajeria.Mensaje.LlamadaAtendida;
 import com.cenfotec.despacho.mensajeria.Mensaje.LlamadaRecibida;
 import com.cenfotec.despacho.mensajeria.Mensaje.UnidadActualizada;
+import com.cenfotec.despacho.mensajeria.Mensaje.UnidadCreada;
 import com.cenfotec.despacho.modelo.Calle;
 import com.cenfotec.despacho.modelo.ClaveHistorial;
 import com.cenfotec.despacho.modelo.Incidente;
@@ -29,6 +30,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
@@ -71,6 +73,7 @@ public class ServicioDespacho {
     private Consumer<Mensaje> publicador = m -> { };
     private int siguienteIdIncidente = 1;
     private int siguienteIdLlamada = 1;
+    private GeneradorAleatorio azar = new GeneradorAleatorio(new Random());
 
     private static String ahora() {
         return LocalDateTime.now().withNano(0).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
@@ -361,7 +364,58 @@ public class ServicioDespacho {
     /** Próxima llamada de la cola sin sacarla (null si no hay). */
     public synchronized Llamada verSiguienteLlamada() { return cola.ver(); }
 
+    /** Cambia el generador de datos aleatorios (las pruebas fijan la semilla). */
+    public synchronized void setGenerador(GeneradorAleatorio generador) { this.azar = generador; }
+
+    /** Crea un incidente con tipo, descripción, prioridad e intersección inventados. */
+    public synchronized Incidente crearIncidenteAleatorio() {
+        String tipo = azar.tipoIncidente();
+        return crearIncidente(tipo, azar.descripcion(tipo), azar.prioridad(tipo), azar.interseccion(intersecciones.keySet()));
+    }
+
+    /** Atiende la siguiente llamada convirtiéndola en un incidente con datos inventados (null si no hay llamadas). */
+    public synchronized Incidente atenderSiguienteLlamadaAleatoria() {
+        if (cola.ver() == null) return null;
+        String tipo = azar.tipoIncidente();
+        return atenderSiguienteLlamada(tipo, azar.prioridad(tipo), azar.interseccion(intersecciones.keySet()));
+    }
+
     // ----- Unidades y mapa -----
+
+    /**
+     * Agrega una unidad disponible en una intersección. La placa se guarda en mayúsculas.
+     *
+     * @throws IllegalArgumentException si la placa está vacía o repetida, el tipo no existe o la intersección no existe
+     */
+    public synchronized Unidad agregarUnidad(String placa, String tipo, int idInterseccion) {
+        String p = placa == null ? "" : placa.trim().toUpperCase();
+        if (p.isEmpty()) throw new IllegalArgumentException("La placa no puede estar vacía.");
+        if (!GeneradorAleatorio.TIPOS_UNIDAD.contains(tipo)) throw new IllegalArgumentException("Tipo de unidad no válido: " + tipo + ".");
+        if (!intersecciones.containsKey(idInterseccion)) throw new IllegalArgumentException("La intersección " + idInterseccion + " no existe.");
+        if (unidadesPorPlaca.buscar(p) != null) throw new IllegalArgumentException("Ya existe una unidad con la placa " + p + ".");
+        Unidad u = new Unidad(p, tipo, "DISPONIBLE", idInterseccion);
+        unidades.add(u);
+        unidadesPorPlaca.insertar(p, u);
+        publicar(new UnidadCreada(u.copia()));
+        return u;
+    }
+
+    /** Agrega una unidad de tipo e intersección al azar, con la siguiente placa libre (AMB-103, BOM-202, POL-302...). */
+    public synchronized Unidad agregarUnidadAleatoria() {
+        String tipo = azar.tipoUnidad();
+        String prefijo = switch (tipo) {
+            case "AMBULANCIA" -> "AMB";
+            case "BOMBEROS" -> "BOM";
+            default -> "POL";
+        };
+        int numero = switch (tipo) {
+            case "AMBULANCIA" -> 101;
+            case "BOMBEROS" -> 201;
+            default -> 301;
+        };
+        while (unidadesPorPlaca.buscar(prefijo + "-" + numero) != null) numero++;
+        return agregarUnidad(prefijo + "-" + numero, tipo, azar.interseccion(intersecciones.keySet()));
+    }
 
     /** Copia de la lista de unidades (los objetos son los reales: su estado se ve al instante). */
     public synchronized List<Unidad> getUnidades() { return new ArrayList<>(unidades); }

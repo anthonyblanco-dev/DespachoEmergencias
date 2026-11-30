@@ -4,6 +4,7 @@ import com.cenfotec.despacho.modelo.Incidente;
 import com.cenfotec.despacho.modelo.Interseccion;
 import com.cenfotec.despacho.modelo.Llamada;
 import com.cenfotec.despacho.modelo.Unidad;
+import com.cenfotec.despacho.servicio.GeneradorAleatorio;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 import com.cenfotec.despacho.servicio.ServicioDespacho.ResultadoDespacho;
 
@@ -48,6 +49,7 @@ public class PanelIncidentes extends JPanel implements Refrescable {
         public boolean isCellEditable(int fila, int columna) { return false; }
     };
     private final JTable tablaIncidentes = new JTable(modeloIncidentes);
+    private JTable tablaUnidades;
     private final JLabel llamadas = Tema.chip(" ");
 
     public PanelIncidentes(ServicioDespacho servicio, Runnable alCambiar, Consumer<ResultadoDespacho> alDespachar) {
@@ -72,7 +74,7 @@ public class PanelIncidentes extends JPanel implements Refrescable {
         add(crearBarra(), BorderLayout.NORTH);
         add(Tema.seccion("Incidentes activos (el más urgente primero)", Tema.scroll(tablaIncidentes)), BorderLayout.CENTER);
 
-        JTable tablaUnidades = new JTable(modeloUnidades);
+        tablaUnidades = new JTable(modeloUnidades);
         Tema.tabla(tablaUnidades);
         tablaUnidades.getColumnModel().getColumn(2).setCellRenderer(Tema.renderizadorEstado());
         JScrollPane scrollUnidades = Tema.scroll(tablaUnidades);
@@ -81,17 +83,29 @@ public class PanelIncidentes extends JPanel implements Refrescable {
     }
 
     private JPanel crearBarra() {
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        JPanel incidentes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        incidentes.setOpaque(false);
+        incidentes.add(Tema.boton("Nuevo incidente", Tema.Tipo.PRIMARIO, this::nuevoIncidente));
+        incidentes.add(Tema.boton("Incidente aleatorio", Tema.Tipo.SECUNDARIO, this::incidenteAleatorio));
+        incidentes.add(Tema.boton("Despachar unidad", Tema.Tipo.PRIMARIO, this::despachar));
+        incidentes.add(Tema.boton("Reclasificar", Tema.Tipo.SECUNDARIO, this::reclasificar));
+        incidentes.add(Tema.boton("Buscar por ID", Tema.Tipo.SECUNDARIO, this::buscar));
+        incidentes.add(Tema.boton("Finalizar incidente", Tema.Tipo.PELIGRO, this::cerrar));
+
+        JPanel llamadasYUnidades = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        llamadasYUnidades.setOpaque(false);
+        llamadasYUnidades.add(Tema.boton("Recibir llamada", Tema.Tipo.SECUNDARIO, this::recibirLlamada));
+        llamadasYUnidades.add(Tema.boton("Atender siguiente", Tema.Tipo.SECUNDARIO, this::atenderLlamada));
+        llamadasYUnidades.add(Tema.boton("Atender aleatorio", Tema.Tipo.SECUNDARIO, this::atenderAleatorio));
+        llamadasYUnidades.add(llamadas);
+        llamadasYUnidades.add(Box.createHorizontalStrut(14));
+        llamadasYUnidades.add(Tema.boton("Nueva unidad", Tema.Tipo.SECUNDARIO, this::nuevaUnidad));
+        llamadasYUnidades.add(Tema.boton("Unidad aleatoria", Tema.Tipo.SECUNDARIO, this::unidadAleatoria));
+
+        JPanel barra = new JPanel(new GridLayout(2, 1, 0, 8));
         barra.setOpaque(false);
-        barra.add(Tema.boton("Nuevo incidente", Tema.Tipo.PRIMARIO, this::nuevoIncidente));
-        barra.add(Tema.boton("Despachar unidad", Tema.Tipo.PRIMARIO, this::despachar));
-        barra.add(Tema.boton("Reclasificar", Tema.Tipo.SECUNDARIO, this::reclasificar));
-        barra.add(Tema.boton("Buscar por ID", Tema.Tipo.SECUNDARIO, this::buscar));
-        barra.add(Tema.boton("Finalizar incidente", Tema.Tipo.PELIGRO, this::cerrar));
-        barra.add(Box.createHorizontalStrut(14));
-        barra.add(Tema.boton("Recibir llamada", Tema.Tipo.SECUNDARIO, this::recibirLlamada));
-        barra.add(Tema.boton("Atender siguiente", Tema.Tipo.SECUNDARIO, this::atenderLlamada));
-        barra.add(llamadas);
+        barra.add(incidentes);
+        barra.add(llamadasYUnidades);
         return barra;
     }
 
@@ -138,6 +152,45 @@ public class PanelIncidentes extends JPanel implements Refrescable {
                 (Integer) prioridad.getValue(), ((Interseccion) interseccion.getSelectedItem()).getId());
         alCambiar.run();
         seleccionar(nuevo.getId());
+    }
+
+    private void incidenteAleatorio() {
+        Incidente nuevo = servicio.crearIncidenteAleatorio();
+        alCambiar.run();
+        seleccionar(nuevo.getId());
+    }
+
+    private void atenderAleatorio() {
+        Incidente creado = servicio.atenderSiguienteLlamadaAleatoria();
+        if (creado == null) {
+            aviso("No hay llamadas pendientes.");
+            return;
+        }
+        alCambiar.run();
+        seleccionar(creado.getId());
+    }
+
+    private void nuevaUnidad() {
+        JTextField placa = new JTextField(12);
+        JComboBox<String> tipo = new JComboBox<>(GeneradorAleatorio.TIPOS_UNIDAD.toArray(new String[0]));
+        JComboBox<Interseccion> interseccion = comboIntersecciones();
+        JPanel form = formulario("Placa:", placa, "Tipo de unidad:", tipo, "Intersección donde está:", interseccion);
+        if (JOptionPane.showConfirmDialog(this, form, "Nueva unidad",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        try {
+            Unidad u = servicio.agregarUnidad(placa.getText(), (String) tipo.getSelectedItem(),
+                    ((Interseccion) interseccion.getSelectedItem()).getId());
+            alCambiar.run();
+            seleccionarUnidad(u.getPlaca());
+        } catch (IllegalArgumentException e) {
+            aviso(e.getMessage());
+        }
+    }
+
+    private void unidadAleatoria() {
+        Unidad u = servicio.agregarUnidadAleatoria();
+        alCambiar.run();
+        seleccionarUnidad(u.getPlaca());
     }
 
     private void reclasificar() {
@@ -257,6 +310,16 @@ public class PanelIncidentes extends JPanel implements Refrescable {
             if (((Integer) modeloIncidentes.getValueAt(fila, 0)) == id) {
                 tablaIncidentes.setRowSelectionInterval(fila, fila);
                 tablaIncidentes.scrollRectToVisible(tablaIncidentes.getCellRect(fila, 0, true));
+                return;
+            }
+        }
+    }
+
+    private void seleccionarUnidad(String placa) {
+        for (int fila = 0; fila < modeloUnidades.getRowCount(); fila++) {
+            if (placa.equals(modeloUnidades.getValueAt(fila, 0))) {
+                tablaUnidades.setRowSelectionInterval(fila, fila);
+                tablaUnidades.scrollRectToVisible(tablaUnidades.getCellRect(fila, 0, true));
                 return;
             }
         }

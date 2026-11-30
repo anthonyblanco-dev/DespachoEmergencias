@@ -3,10 +3,15 @@ package com.cenfotec.despacho.pruebas;
 import com.cenfotec.despacho.datos.CargadorArchivo;
 import com.cenfotec.despacho.datos.DatosIniciales;
 import com.cenfotec.despacho.modelo.Incidente;
+import com.cenfotec.despacho.modelo.Unidad;
+import com.cenfotec.despacho.servicio.GeneradorAleatorio;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 import com.cenfotec.despacho.servicio.ServicioDespacho.ResultadoDespacho;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 /** Prueba el flujo completo del servicio con los datos locales (no usa la nube). */
 public class PruebaDespacho {
@@ -79,7 +84,64 @@ public class PruebaDespacho {
         verificar(s.buscarIncidente(11) != null, "el nuevo se encuentra por id");
         verificar(s.despachar(11).exito(), "la policía atiende el robo");
 
+        // ---- Unidades nuevas y datos aleatorios ----
+        DatosIniciales datosNuevos = CargadorArchivo.cargar("/datos_iniciales.json");   // los de arriba ya se modificaron
+        ServicioDespacho t = new ServicioDespacho();
+        t.cargarMapa(datosNuevos);
+        t.cargar(datosNuevos);
+        int unidadesAntes = t.getUnidades().size();
+        Unidad agregada = t.agregarUnidad(" bom-777 ", "BOMBEROS", 1);
+        verificar(agregada.getPlaca().equals("BOM-777") && agregada.getEstado().equals("DISPONIBLE"),
+                "la unidad nueva queda en mayúsculas y disponible");
+        verificar(t.buscarUnidad("BOM-777") != null && t.getUnidades().size() == unidadesAntes + 1,
+                "la unidad nueva se encuentra por placa y está en la lista");
+        verificar(rechaza(t, "BOM-777", "BOMBEROS", 1), "no se acepta una placa repetida");
+        verificar(rechaza(t, "bom-777", "BOMBEROS", 2), "la placa repetida se detecta sin importar mayúsculas");
+        verificar(rechaza(t, "  ", "BOMBEROS", 1), "no se acepta una placa vacía");
+        verificar(rechaza(t, "DRN-1", "DRON", 1), "no se acepta un tipo de unidad que no existe");
+        verificar(rechaza(t, "POL-999", "POLICIA", 99), "no se acepta una intersección que no existe");
+        verificar(t.getUnidades().size() == unidadesAntes + 1, "los rechazos no agregan nada");
+        ResultadoDespacho cercana = t.despachar(8);                 // incendio en la intersección 1
+        verificar(cercana.exito() && cercana.unidad().getPlaca().equals("BOM-777"),
+                "la unidad nueva, que está en el lugar del incidente, es la más cercana");
+
+        t.setGenerador(new GeneradorAleatorio(new Random(7)));
+        for (int n = 0; n < 60; n++) {
+            Incidente i = t.crearIncidenteAleatorio();
+            verificar(GeneradorAleatorio.TIPOS_INCIDENTE.contains(i.getTipo()), "tipo válido: " + i.getTipo());
+            verificar(i.getPrioridad() >= 1 && i.getPrioridad() <= 5, "prioridad entre 1 y 5");
+            verificar(!i.getTipo().equals("RUIDO") || i.getPrioridad() >= 4, "un ruido nunca es crítico");
+            verificar(t.getMapa().contieneVertice(i.getIdInterseccion()), "la intersección existe");
+            verificar(!i.getDescripcion().isBlank(), "tiene descripción");
+        }
+        verificar(t.cantidadActivos() == 10 + 60 && t.arbolValido(), "los 60 incidentes aleatorios están en un árbol válido");
+        for (int n = 0; n < 12; n++) {
+            Unidad u = t.agregarUnidadAleatoria();
+            verificar(u.getPlaca().matches("(AMB|BOM|POL)-\\d{3}"), "formato de placa: " + u.getPlaca());
+            String prefijo = switch (u.getTipo()) { case "AMBULANCIA" -> "AMB"; case "BOMBEROS" -> "BOM"; default -> "POL"; };
+            verificar(u.getPlaca().startsWith(prefijo), "la placa " + u.getPlaca() + " corresponde al tipo " + u.getTipo());
+            verificar(t.getMapa().contieneVertice(u.getIdInterseccion()), "la unidad aleatoria está en una intersección que existe");
+        }
+        Set<String> placas = new HashSet<>();
+        for (Unidad u : t.getUnidades()) placas.add(u.getPlaca());
+        verificar(t.getUnidades().size() == unidadesAntes + 1 + 12 && placas.size() == t.getUnidades().size(),
+                "las 12 unidades aleatorias tienen placas distintas");
+        for (int n = 0; n < 3; n++) {
+            verificar(t.atenderSiguienteLlamadaAleatoria() != null, "atender la llamada " + (n + 1) + " con datos aleatorios");
+        }
+        verificar(t.llamadasPendientes() == 0 && t.atenderSiguienteLlamadaAleatoria() == null,
+                "sin llamadas no se crea nada");
+
         System.out.println("PRUEBA SUPERADA: despacho, liberación e historial funcionan.");
+    }
+
+    private static boolean rechaza(ServicioDespacho s, String placa, String tipo, int interseccion) {
+        try {
+            s.agregarUnidad(placa, tipo, interseccion);
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
     }
 
     private static void verificar(boolean condicion, String mensaje) {

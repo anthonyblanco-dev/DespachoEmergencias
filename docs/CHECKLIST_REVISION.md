@@ -55,7 +55,7 @@ funcionen igual que con el almacén de prueba (por eso se envían documentos com
 
 | Requisito | Dónde | Cómo comprobarlo | ✔ |
 |---|---|---|---|
-| Interfaz de usuario | `MainGrafico` (Swing) y `Main` (consola, opciones 1 a 19) | Abrir ambas | ☐ |
+| Interfaz de usuario | `MainGrafico` (Swing) y `Main` (consola, opciones 1 a 23) | Abrir ambas | ☐ |
 | Permite ver las estructuras | `ui/Panel*.java` | Recorrer las seis pestañas | ☐ |
 | Permite operar el sistema | `ui/PanelIncidentes.java` | Crear, reclasificar, despachar, finalizar, recibir y atender llamadas | ☐ |
 

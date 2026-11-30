@@ -124,7 +124,7 @@ y `Unidad` son `volatile` porque la interfaz los lee fuera del bloqueo.
 - `cerrar` procesa lo pendiente y detiene los hilos.
 
 Mensajes (`Mensaje`, interfaz sellada con registros inmutables): `LlamadaRecibida`, `LlamadaAtendida`,
-`IncidenteCreado`, `IncidenteActualizado`, `IncidenteCerrado`, `UnidadActualizada` y `DespachoFallido`.
+`IncidenteCreado`, `IncidenteActualizado`, `IncidenteCerrado`, `UnidadCreada`, `UnidadActualizada` y `DespachoFallido`.
 
 **Por qué un bus propio y no un broker externo.** El enunciado pide integrar un servicio de colas para comunicación
 asincrónica entre componentes. Un bus en proceso cumple eso sin infraestructura adicional y permite probarlo sin red.
@@ -150,6 +150,7 @@ archivo; si no responde, el sistema funciona con el archivo local y los cambios 
 | `LlamadaAtendida` | actualizar la llamada (`atendida = true`, queda como registro) |
 | `IncidenteCreado` | insertar en `despacho_incidentes` |
 | `IncidenteActualizado`, `IncidenteCerrado` | actualizar por `{"id": n}` |
+| `UnidadCreada` | insertar en `despacho_unidades` |
 | `UnidadActualizada` | actualizar por `{"placa": "..."}` |
 
 - Siempre se envía el **documento completo**, para que el resultado sea el mismo si la API mezcla campos o reemplaza el documento.
@@ -184,7 +185,7 @@ una pestaña por estructura de datos y una barra de estado que indica de dónde 
 (colores, tipografía, tablas con filas alternadas, botones, pestañas y barras de desplazamiento) está centralizado en la
 clase `ui/Tema.java`; las prioridades y los estados se muestran como etiquetas de color (P1 rojo … P5 gris;
 ACTIVO naranja, ASIGNADO azul, DISPONIBLE verde, OCUPADA rojo). Todo se redibuja automáticamente cuando un componente
-cambia algo en segundo plano. También hay una consola con las mismas operaciones (opciones 1 a 19).
+cambia algo en segundo plano. También hay una consola con las mismas operaciones (opciones 1 a 23).
 
 | Pestaña | Muestra |
 |---|---|
@@ -227,7 +228,7 @@ Cada una lanza una excepción si algo falla y termina con `PRUEBA SUPERADA` si t
 | `PruebaArbolBMas` | Órdenes 3, 4, 5, 6 y 8 contra un `TreeMap`: inserción, búsqueda, 200 rangos aleatorios, recorrido completo y borrado total en orden aleatorio | Coincide con la referencia en todos; alturas máximas 9, 7, 6, 5 y 5 con unas 1300 claves (a mayor orden, menos niveles); queda vacío y válido |
 | `PruebaTablaHash` | 5000 inserciones, búsquedas y borrados contra un `HashMap` | Crece de 4 a 4096 cubetas en 10 redimensionamientos; el factor de carga nunca superó 0.75; resultados idénticos a la referencia |
 | `PruebaGrafo` | Dijkstra, BFS y DFS en un grafo de resultado conocido, con un vértice aislado | Ruta 1→4 por 1-3-2-4 en 4 min; el vértice aislado no es alcanzable |
-| `PruebaDespacho` | Flujo completo con los datos reales: despacho a la unidad más cercana, sin unidades disponibles, cierre, historial, rangos de fecha, ids | La ruta 7-8-9 de 5 min coincide con el cálculo a mano sobre el mapa; cerrar libera la unidad |
+| `PruebaDespacho` | Flujo completo con los datos reales: despacho a la unidad más cercana, sin unidades disponibles, cierre, historial, rangos de fecha, ids | La ruta 7-8-9 de 5 min coincide con el cálculo a mano sobre el mapa; finalizar libera la unidad y la deja en el lugar del incidente; las unidades nuevas (manuales y aleatorias) se validan y 60 incidentes aleatorios dejan el árbol válido |
 | `PruebaBus` | Orden de entrega, filtrado por tipo, error en un manejador, publicar sin esperar, mensajes encadenados, cuatro publicadores a la vez, cierre | 25 mensajes publicados en ~0 ms mientras el consumidor tarda ~1 s; llegan los 2000 mensajes de 4 hilos; un manejador que falla no detiene su hilo |
 | `PruebaPersistencia` | Sembrar, trabajar, **reiniciar y volver a cargar** desde un almacén en memoria; datos inconsistentes; reintentos; fallo definitivo; despacho automático | El estado tras el reinicio coincide; 2 fallos seguidos se recuperan con reintentos; tras un fallo definitivo el componente sigue guardando; con 2 ambulancias libres se asignan a los 2 incidentes más urgentes que esperan, los demás generan `DespachoFallido` (una vez cada uno), y al cerrar un incidente la ambulancia liberada se asigna sola al más urgente en espera |
 
@@ -285,7 +286,11 @@ En IntelliJ basta abrir el proyecto, recargar Maven y ejecutar `MainGrafico` (ve
 | | Reclasificar | Cambia la prioridad: el incidente sale del árbol y vuelve a entrar con su clave nueva |
 | | Buscar por ID | Busca en la tabla hash y selecciona el incidente en la tabla |
 | | Finalizar incidente | Pasa el incidente al historial (árbol B+) y la unidad queda libre en la intersección donde ocurrió |
-| | Recibir llamada / Atender siguiente | Encola una llamada (cola circular) / la saca y la convierte en incidente |
+| | Incidente aleatorio | Crea un incidente con tipo, descripción, prioridad (un ruido nunca es crítico) e intersección inventados |
+| | Recibir llamada / Atender siguiente | Encola una llamada (cola circular) / la saca y la convierte en incidente con los datos que elijas |
+| | Atender aleatorio | Atiende la siguiente llamada y la convierte en un incidente con datos inventados |
+| | Nueva unidad | Agrega una unidad con la placa, el tipo (ambulancia, bomberos, policía) y la intersección que elijas; rechaza placas repetidas |
+| | Unidad aleatoria | Agrega una unidad de tipo e intersección al azar, con la siguiente placa libre (AMB-103, BOM-202...) |
 | Árbol Rojo-Negro | (solo lectura) | Dibuja el árbol con colores, altura y comprobación de propiedades |
 | Mapa (grafo) | Ruta más corta, BFS, DFS | Resalta la ruta o el orden de visita entre las intersecciones elegidas |
 | Tabla hash | (solo lectura) | Muestra cada cubeta, sus colisiones, el factor de carga y los redimensionamientos |
@@ -307,7 +312,8 @@ En IntelliJ basta abrir el proyecto, recargar Maven y ejecutar `MainGrafico` (ve
 `Main` muestra un menú numerado: 1 listar incidentes, 2 más urgente, 3 buscar por id, 4 registrar, 5 reclasificar,
 6 finalizar incidente, 7 recibir llamada, 8 atender llamada, 9 árbol Rojo-Negro, 10 unidades, 11 mapa, 12 ruta más corta,
 13 despachar, 14 historial por fechas, 15 árbol B+, 16 tabla hash, 17 estado del bus, 18 despacho automático,
-19 últimos eventos y 0 salir (espera a que se guarden los cambios pendientes).
+19 últimos eventos, 20 agregar unidad, 21 agregar unidad aleatoria, 22 incidente aleatorio, 23 atender llamada con datos
+aleatorios y 0 salir (espera a que se guarden los cambios pendientes).
 
 ---
 
@@ -377,7 +383,7 @@ PRUEBA SUPERADA: el bus entrega en orden, filtra, resiste errores y es asincrón
 **PruebaPersistencia**
 
 ```text
-Guardados: 25 | fallidos: 1 | eventos registrados: 35
+Guardados: 28 | fallidos: 1 | eventos registrados: 38
 PRUEBA SUPERADA: los cambios se guardan, sobreviven al reinicio y los fallos no detienen el sistema.
 ```
 

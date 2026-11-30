@@ -4,6 +4,7 @@ import com.cenfotec.despacho.mensajeria.BusMensajes;
 import com.cenfotec.despacho.mensajeria.Mensaje.DespachoFallido;
 import com.cenfotec.despacho.mensajeria.Mensaje.IncidenteCreado;
 import com.cenfotec.despacho.mensajeria.Mensaje.UnidadActualizada;
+import com.cenfotec.despacho.mensajeria.Mensaje.UnidadCreada;
 import com.cenfotec.despacho.modelo.Incidente;
 import com.cenfotec.despacho.servicio.ServicioDespacho;
 import com.cenfotec.despacho.servicio.ServicioDespacho.ResultadoDespacho;
@@ -14,7 +15,7 @@ import java.util.Set;
 /**
  * Reparte las unidades sin intervención del operador cuando está activo.
  *
- * <p>Se pone en marcha con dos mensajes: un incidente nuevo, o una unidad que queda libre. En ambos casos
+ * <p>Se pone en marcha con tres mensajes: un incidente nuevo, una unidad que queda libre o una unidad recién agregada. En ambos casos
  * recorre los incidentes que siguen esperando <b>del más urgente al menos urgente</b> y asigna a cada uno la
  * unidad libre más cercana de su tipo. Así una unidad escasa nunca se la lleva un incidente leve mientras
  * uno grave espera, y los incidentes que no encontraron unidad se atienden solos cuando alguna se libera.
@@ -40,12 +41,12 @@ public class ComponenteDespachoAutomatico implements Componente {
     public void iniciar(BusMensajes bus) {
         this.bus = bus;
         bus.suscribir(nombre(), m -> {
-            if (m instanceof IncidenteCreado) {
+            if (m instanceof IncidenteCreado || m instanceof UnidadCreada) {
                 repartir();
             } else if (m instanceof UnidadActualizada u && "DISPONIBLE".equals(u.unidad().getEstado())) {
                 repartir();
             }
-        }, IncidenteCreado.class, UnidadActualizada.class);
+        }, IncidenteCreado.class, UnidadActualizada.class, UnidadCreada.class);
     }
 
     @Override

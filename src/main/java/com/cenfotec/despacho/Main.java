@@ -95,6 +95,24 @@ public class Main {
                     System.out.println("--- Unidades ---");
                     for (Unidad u : servicio.getUnidades()) System.out.println(u);
                 }
+                case 20 -> {
+                    System.out.print("Placa: ");
+                    String placa = sc.nextLine().trim();
+                    System.out.print("Tipo (AMBULANCIA, BOMBEROS, POLICIA): ");
+                    String tipo = sc.nextLine().trim().toUpperCase();
+                    int interseccion = leerInterseccion(sc, servicio, "Intersección donde está: ");
+                    try {
+                        System.out.println("Agregada: " + servicio.agregarUnidad(placa, tipo, interseccion));
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+                case 21 -> System.out.println("Agregada: " + servicio.agregarUnidadAleatoria());
+                case 22 -> System.out.println("Registrado: " + servicio.crearIncidenteAleatorio());
+                case 23 -> {
+                    Incidente creado = servicio.atenderSiguienteLlamadaAleatoria();
+                    System.out.println(creado == null ? "No hay llamadas pendientes." : "Incidente creado: " + creado);
+                }
                 case 11 -> {
                     System.out.println("--- Mapa de la ciudad (vecino(tiempo en min)) ---");
                     servicio.getMapa().imprimirListaAdyacencia();
@@ -193,6 +211,10 @@ public class Main {
         System.out.println("17. Estado del bus de mensajes y componentes");
         System.out.println("18. Activar/apagar despacho automático");
         System.out.println("19. Ver últimos eventos del sistema");
+        System.out.println("20. Agregar unidad (datos manuales)");
+        System.out.println("21. Agregar unidad aleatoria");
+        System.out.println("22. Crear incidente aleatorio");
+        System.out.println("23. Atender siguiente llamada con datos aleatorios");
         System.out.println("0. Salir");
     }
 

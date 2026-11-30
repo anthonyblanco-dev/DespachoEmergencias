@@ -49,7 +49,8 @@ En IntelliJ basta con ejecutar `MainGrafico` (ventana) o `Main` (consola).
 
 Una pestaña por cada estructura y una para las colas:
 
-- **Incidentes y unidades**: crear, reclasificar, despachar y finalizar incidentes (la unidad queda libre donde ocurrió); recibir y atender llamadas.
+- **Incidentes y unidades**: crear (a mano o aleatorio), reclasificar, despachar y finalizar incidentes (la unidad queda libre donde ocurrió);
+  recibir y atender llamadas (a mano o con datos aleatorios); agregar unidades (a mano o aleatoria).
 - **Árbol Rojo-Negro**: el árbol de incidentes activos con colores y prioridad.
 - **Mapa (grafo)**: intersecciones, calles, incidentes, unidades y la ruta de despacho; ruta más corta, BFS y DFS.
 - **Tabla hash**: cubetas, cadenas de colisión, factor de carga y redimensionamientos.
@@ -58,7 +59,7 @@ Una pestaña por cada estructura y una para las colas:
 
 ## Consola
 
-Opciones 1 a 19: incidentes, llamadas, unidades, árbol Rojo-Negro (9), mapa y rutas (11, 12), despacho (13),
+Opciones 1 a 23: incidentes, llamadas, unidades (20 y 21 agregan unidades, 22 y 23 crean datos aleatorios), árbol Rojo-Negro (9), mapa y rutas (11, 12), despacho (13),
 historial por fechas (14), árbol B+ (15), tabla hash (16), estado del bus (17), despacho automático (18) y
 registro de eventos (19).
 

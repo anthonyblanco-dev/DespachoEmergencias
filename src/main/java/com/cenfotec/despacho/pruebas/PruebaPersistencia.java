@@ -149,6 +149,21 @@ public class PruebaPersistencia {
         verificar(servicio.buscarIncidente(primeroEnEspera.getId()).getEstado().equals("ASIGNADO"),
                 "la ambulancia liberada se asigna sola al más urgente en espera (#" + primeroEnEspera.getId() + ")");
 
+        // ---- 7c. Una unidad nueva se guarda y atiende sola al incidente que esperaba ----
+        long esperando = deAmbulancia(servicio).stream().filter(i -> i.getEstado().equals("ACTIVO")).count();
+        verificar(esperando > 0, "debe haber incidentes de ambulancia esperando");
+        servicio.agregarUnidad("amb-777", "AMBULANCIA", 3);
+        verificar(sistema.bus().esperarInactivo(5000), "esperar la unidad nueva");
+        long esperandoDespues = deAmbulancia(servicio).stream().filter(i -> i.getEstado().equals("ACTIVO")).count();
+        verificar(esperandoDespues == esperando - 1, "la unidad nueva atiende a uno de los que esperaban");
+        verificar(servicio.buscarUnidad("AMB-777").getEstado().equals("OCUPADA"), "la unidad nueva quedó ocupada");
+        verificar(estado(nube, CargadorNube.COL_UNIDADES, "placa", "AMB-777").equals("OCUPADA"),
+                "la unidad nueva quedó en la nube, ya asignada");
+        ServicioDespacho recarga = new ServicioDespacho();
+        recarga.cargarMapa(local);
+        recarga.cargar(cargador.cargar());
+        verificar(recarga.buscarUnidad("AMB-777") != null, "tras reiniciar la unidad nueva sigue existiendo");
+
         // ---- 8. Cierre ----
         sistema.cerrar();
         System.out.println("Guardados: " + sistema.persistencia().guardados()
